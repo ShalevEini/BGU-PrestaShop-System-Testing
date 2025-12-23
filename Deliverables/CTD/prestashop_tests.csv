@@ -1,0 +1,19 @@
+# ACTS Test Suite Generation: Tue Dec 23 18:07:00 IST 2025
+#  '*' represents don't care value 
+# Degree of interaction coverage: 2
+# Number of parameters: 7
+# Maximum number of values per parameter: 4
+# Number of configurations: 12
+CustomerType,DiscountType,ShippingAvailability,ShippingCarrier,Country,Variant,Quantity
+Guest,None,Available,Express,United States,DiscountedVariant,3Plus
+Registered,None,Available,Standard,United Kingdom,Base,Below3
+VIP,None,Available,Express,France,Base,3Plus
+Guest,Coupon,Available,Standard,United Kingdom,DiscountedVariant,Below3
+Registered,Coupon,Available,Express,France,DiscountedVariant,3Plus
+VIP,Coupon,Available,Standard,United States,Base,Below3
+VIP,VIPDiscount,Available,Express,United Kingdom,DiscountedVariant,3Plus
+Guest,SpecificPrice,Available,Standard,France,Base,Below3
+Registered,SpecificPrice,Available,Express,United States,DiscountedVariant,3Plus
+VIP,SpecificPrice,Available,Express,United Kingdom,DiscountedVariant,Below3
+VIP,VIPDiscount,Available,Standard,France,Base,Below3
+VIP,VIPDiscount,Available,Standard,United States,DiscountedVariant,3Plus

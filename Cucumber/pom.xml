@@ -57,6 +57,14 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Added: Selenium WebDriver dependency for StepDefinitions -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>4.18.1</version>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>

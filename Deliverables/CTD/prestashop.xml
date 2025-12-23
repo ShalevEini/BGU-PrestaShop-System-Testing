@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<System name="PrestaShop_CheckoutPricing">
+  <Parameters>
+    <Parameter id="0" name="CustomerType" type="1">
+      <values>
+        <value>Guest</value>
+        <value>Registered</value>
+        <value>VIP</value>
+      </values>
+      <basechoices />
+      <invalidValues />
+    </Parameter>
+    <Parameter id="1" name="DiscountType" type="1">
+      <values>
+        <value>None</value>
+        <value>Coupon</value>
+        <value>VIPDiscount</value>
+        <value>SpecificPrice</value>
+      </values>
+      <basechoices />
+      <invalidValues />
+    </Parameter>
+    <Parameter id="2" name="ShippingAvailability" type="1">
+      <values>
+        <value>Available</value>
+        <value>NoCarrier</value>
+      </values>
+      <basechoices />
+      <invalidValues />
+    </Parameter>
+    <Parameter id="3" name="ShippingCarrier" type="1">
+      <values>
+        <value>Standard</value>
+        <value>Express</value>
+      </values>
+      <basechoices />
+      <invalidValues />
+    </Parameter>
+    <Parameter id="4" name="Country" type="1">
+      <values>
+        <value>France</value>
+        <value>United States</value>
+        <value>United Kingdom</value>
+      </values>
+      <basechoices />
+      <invalidValues />
+    </Parameter>
+    <Parameter id="5" name="Variant" type="1">
+      <values>
+        <value>Base</value>
+        <value>DiscountedVariant</value>
+      </values>
+      <basechoices />
+      <invalidValues />
+    </Parameter>
+    <Parameter id="6" name="Quantity" type="1">
+      <values>
+        <value>Below3</value>
+        <value>3Plus</value>
+      </values>
+      <basechoices />
+      <invalidValues />
+    </Parameter>
+  </Parameters>
+  <OutputParameters />
+  <Relations />
+  <Constraints>
+    <Constraint text="(DiscountType = &quot;VIPDiscount&quot;) =&gt; (CustomerType = &quot;VIP&quot;)&#xD;&#xA;">
+      <Parameters>
+        <Parameter name="DiscountType" />
+        <Parameter name="CustomerType" />
+      </Parameters>
+    </Constraint>
+    <Constraint text="(ShippingAvailability = &quot;NoCarrier&quot;) =&gt; (ShippingCarrier != &quot;Standard&quot; &amp;&amp; ShippingCarrier != &quot;Express&quot;)&#xD;&#xA;">
+      <Parameters>
+        <Parameter name="ShippingAvailability" />
+        <Parameter name="ShippingCarrier" />
+        <Parameter name="ShippingCarrier" />
+      </Parameters>
+    </Constraint>
+  </Constraints>
+  <Testset doi="2">
+    <Testcase TCNo="0">
+      <Value>1</Value>
+      <Value>Guest</Value>
+      <Value>None</Value>
+      <Value>Available</Value>
+      <Value>Express</Value>
+      <Value>United States</Value>
+      <Value>DiscountedVariant</Value>
+      <Value>3Plus</Value>
+    </Testcase>
+    <Testcase TCNo="1">
+      <Value>2</Value>
+      <Value>Registered</Value>
+      <Value>None</Value>
+      <Value>Available</Value>
+      <Value>Standard</Value>
+      <Value>United Kingdom</Value>
+      <Value>Base</Value>
+      <Value>Below3</Value>
+    </Testcase>
+    <Testcase TCNo="2">
+      <Value>3</Value>
+      <Value>VIP</Value>
+      <Value>None</Value>
+      <Value>Available</Value>
+      <Value>Express</Value>
+      <Value>France</Value>
+      <Value>Base</Value>
+      <Value>3Plus</Value>
+    </Testcase>
+    <Testcase TCNo="3">
+      <Value>4</Value>
+      <Value>Guest</Value>
+      <Value>Coupon</Value>
+      <Value>Available</Value>
+      <Value>Standard</Value>
+      <Value>United Kingdom</Value>
+      <Value>DiscountedVariant</Value>
+      <Value>Below3</Value>
+    </Testcase>
+    <Testcase TCNo="4">
+      <Value>5</Value>
+      <Value>Registered</Value>
+      <Value>Coupon</Value>
+      <Value>Available</Value>
+      <Value>Express</Value>
+      <Value>France</Value>
+      <Value>DiscountedVariant</Value>
+      <Value>3Plus</Value>
+    </Testcase>
+    <Testcase TCNo="5">
+      <Value>6</Value>
+      <Value>VIP</Value>
+      <Value>Coupon</Value>
+      <Value>Available</Value>
+      <Value>Standard</Value>
+      <Value>United States</Value>
+      <Value>Base</Value>
+      <Value>Below3</Value>
+    </Testcase>
+    <Testcase TCNo="6">
+      <Value>7</Value>
+      <Value>VIP</Value>
+      <Value>VIPDiscount</Value>
+      <Value>Available</Value>
+      <Value>Express</Value>
+      <Value>United Kingdom</Value>
+      <Value>DiscountedVariant</Value>
+      <Value>3Plus</Value>
+    </Testcase>
+    <Testcase TCNo="7">
+      <Value>8</Value>
+      <Value>Guest</Value>
+      <Value>SpecificPrice</Value>
+      <Value>Available</Value>
+      <Value>Standard</Value>
+      <Value>France</Value>
+      <Value>Base</Value>
+      <Value>Below3</Value>
+    </Testcase>
+    <Testcase TCNo="8">
+      <Value>9</Value>
+      <Value>Registered</Value>
+      <Value>SpecificPrice</Value>
+      <Value>Available</Value>
+      <Value>Express</Value>
+      <Value>United States</Value>
+      <Value>DiscountedVariant</Value>
+      <Value>3Plus</Value>
+    </Testcase>
+    <Testcase TCNo="9">
+      <Value>10</Value>
+      <Value>VIP</Value>
+      <Value>SpecificPrice</Value>
+      <Value>Available</Value>
+      <Value>Express</Value>
+      <Value>United Kingdom</Value>
+      <Value>DiscountedVariant</Value>
+      <Value>Below3</Value>
+    </Testcase>
+    <Testcase TCNo="10">
+      <Value>11</Value>
+      <Value>VIP</Value>
+      <Value>VIPDiscount</Value>
+      <Value>Available</Value>
+      <Value>Standard</Value>
+      <Value>France</Value>
+      <Value>Base</Value>
+      <Value>Below3</Value>
+    </Testcase>
+    <Testcase TCNo="11">
+      <Value>12</Value>
+      <Value>VIP</Value>
+      <Value>VIPDiscount</Value>
+      <Value>Available</Value>
+      <Value>Standard</Value>
+      <Value>United States</Value>
+      <Value>DiscountedVariant</Value>
+      <Value>3Plus</Value>
+    </Testcase>
+  </Testset>
+  <Header>
+    <Value />
+    <Value>CustomerType</Value>
+    <Value>DiscountType</Value>
+    <Value>ShippingAvailability</Value>
+    <Value>ShippingCarrier</Value>
+    <Value>Country</Value>
+    <Value>Variant</Value>
+    <Value>Quantity</Value>
+  </Header>
+  <Graph-Data>
+    <Value>0.1764706</Value>
+    <Value>0.34453782</Value>
+    <Value>0.45378152</Value>
+    <Value>0.5546219</Value>
+    <Value>0.6302521</Value>
+    <Value>0.7058824</Value>
+    <Value>0.789916</Value>
+    <Value>0.8739496</Value>
+    <Value>0.92436975</Value>
+    <Value>0.94957983</Value>
+    <Value>0.9831933</Value>
+    <Value>1.0</Value>
+  </Graph-Data>
+  <Stat-Data>
+    <ExecutionTime>0.071</ExecutionTime>
+    <MaxDomainSize>4</MaxDomainSize>
+    <MinDomainSize>2</MinDomainSize>
+    <TotalNoOfCombination>119</TotalNoOfCombination>
+    <TotalNoOfTests>12</TotalNoOfTests>
+    <Algorithm>IPOG</Algorithm>
+  </Stat-Data>
+</System>
+
