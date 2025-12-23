@@ -15,9 +15,12 @@ import org.openqa.selenium.support.ui.*;
 import java.util.Arrays;
 import java.time.Duration;
 import java.util.Map;
+import java.util.UUID;
+
+
 
 public class StepDefinitions {
-
+    private String runEmail;
     private static final String BASE_URL = System.getProperty("sut.baseUrl", "http://localhost:8080");
 
     // Exact locators you provided (cart -> order)
@@ -157,7 +160,17 @@ public class StepDefinitions {
         // --- Fields ---
         type(By.cssSelector("#field-firstname"), must(m, "firstName"));
         type(By.cssSelector("#field-lastname"), must(m, "lastName"));
-        type(By.cssSelector("#field-email"), must(m, "email"));
+        String email = m.get("email");
+        if (email == null || email.isBlank() || email.equalsIgnoreCase("AUTO")) {
+            if (runEmail == null) {
+                runEmail = "guest_" + System.currentTimeMillis() + "_"
+                        + UUID.randomUUID().toString().substring(0, 6)
+                        + "@example.com";
+            }
+            email = runEmail;
+        }
+        type(By.cssSelector("#field-email"), email);
+
         type(By.cssSelector("#field-password"), must(m, "password"));
         type(By.cssSelector("#field-birthday"), must(m, "birthdate"));
 

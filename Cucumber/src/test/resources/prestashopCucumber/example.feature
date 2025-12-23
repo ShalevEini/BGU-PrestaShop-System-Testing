@@ -11,7 +11,7 @@ Feature: Checkout pricing in PrestaShop
       | socialTitle | Mr.             |
       | firstName   | Guest           |
       | lastName    | Guest           |
-      | email       | Guest9@gmail.com |
+      | email       | AUTO            |
       | password    | 122jdksnfis     |
       | birthdate   | 03/02/2004      |
       | agreeTerms  | true            |
