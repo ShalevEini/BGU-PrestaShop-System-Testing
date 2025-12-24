@@ -19,11 +19,6 @@ public class StepDefinitions {
     private String runEmail;
     private static final String BASE_URL = System.getProperty("sut.baseUrl", "http://localhost:8080");
 
-    // Exact locators you provided (cart -> order)
-    private static final By PROCEED_TO_CHECKOUT_BY_HREF = By
-            .cssSelector("a.btn.btn-primary[href='http://localhost:8080/order']");
-    private static final By PROCEED_TO_CHECKOUT_BY_XPATH = By.xpath("//*[@id='main']/div/div[2]/div[1]/div[2]/div/a");
-
     private WebDriver driver;
     private WebDriverWait wait;
 
@@ -37,7 +32,11 @@ public class StepDefinitions {
         prefs.put("credentials_enable_service", false);
         prefs.put("autofill.profile_enabled", false);
         prefs.put("autofill.credit_card_enabled", false);
+        prefs.put("profile.password_manager_leak_detection", false);
         options.setExperimentalOption("prefs", prefs);
+
+        options.addArguments("--disable-features=PasswordLeakDetection");
+        options.addArguments("--disable-save-password-bubble");
 
         driver = new ChromeDriver(options);
         driver.manage().window().maximize();
@@ -67,23 +66,32 @@ public class StepDefinitions {
         // Guest.
     }
 
+    @Given("I log in as a registered user")
+    public void iLogInAsARegisteredUser() {
+        driver.get(BASE_URL);
+
+        // Check if already logged in
+        if (!driver.findElements(By.cssSelector(".user-info .account")).isEmpty()) {
+            return;
+        }
+
+        // Click "Sign in"
+        By signInLink = By.cssSelector(".user-info a[title='Log in to your customer account'], .user-info a.login");
+        clickRobust(signInLink);
+
+        // Fill login form
+        type(By.cssSelector("#field-email"), "pub@prestashop.com");
+        type(By.cssSelector("#field-password"), "123456789");
+        clickRobust(By.cssSelector("#submit-login"));
+
+        // Verify logged in
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".user-info .account")));
+    }
+
     // ---------- When ----------
     @When("I add product {string} to the cart")
     public void iAddProductToTheCart(String productName) {
-        driver.get(BASE_URL);
-
-        By searchInput = By.cssSelector("#search_widget input[name='s'], input[name='s']");
-        WebElement input = wait.until(ExpectedConditions.presenceOfElementLocated(searchInput));
-        input.clear();
-        input.sendKeys(productName);
-        input.sendKeys(Keys.ENTER);
-
-        // Open first product result
-        By firstResult = By.cssSelector(".product-title a, .product-description a");
-        clickRobust(firstResult);
-
-        // Ensure we are on a product page (Prestashop usually has body#product)
-        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("body#product, #product")));
+        searchAndSelectProduct(productName);
 
         // Add to cart (use Prestashop's most stable hook)
         By addToCart = By.cssSelector("button[data-button-action='add-to-cart'], button.add-to-cart");
@@ -104,20 +112,7 @@ public class StepDefinitions {
 
     @When("I select the product {string}")
     public void iSelectTheProduct(String productName) {
-        driver.get(BASE_URL);
-
-        By searchInput = By.cssSelector("#search_widget input[name='s'], input[name='s']");
-        WebElement input = wait.until(ExpectedConditions.presenceOfElementLocated(searchInput));
-        input.clear();
-        input.sendKeys(productName);
-        input.sendKeys(Keys.ENTER);
-
-        // Open first product result
-        By firstResult = By.cssSelector(".product-title a, .product-description a");
-        clickRobust(firstResult);
-
-        // Ensure we are on a product page
-        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("body#product, #product")));
+        searchAndSelectProduct(productName);
     }
 
     @And("I select the dimension {string}")
@@ -266,6 +261,23 @@ public class StepDefinitions {
         }
 
         wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("#checkout-delivery-step")));
+    }
+
+    @When("I select the address with alias {string}")
+    public void selectAddressByAlias(String alias) {
+        // Ensure we are at the address step
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.id("checkout-addresses-step")));
+
+        // Find the 'article' element that contains the alias text (e.g., "USA")
+        // The screenshot shows the alias is a header or label inside the box
+        String xpath = "//article[contains(., '" + alias + "')]";
+        driver.findElement(By.xpath(xpath)).click();
+
+        // Click continue
+        By continueBtn = By.cssSelector("#checkout-addresses-step button[name='confirm-addresses']");
+        safeClick(wait.until(ExpectedConditions.elementToBeClickable(continueBtn)));
+
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.id("checkout-delivery-step")));
     }
 
     @When("I choose shipping {string}")
@@ -465,6 +477,23 @@ public class StepDefinitions {
     }
 
     // ---------- Helpers ----------
+    private void searchAndSelectProduct(String productName) {
+        driver.get(BASE_URL);
+
+        By searchInput = By.cssSelector("#search_widget input[name='s'], input[name='s']");
+        WebElement input = wait.until(ExpectedConditions.presenceOfElementLocated(searchInput));
+        input.clear();
+        input.sendKeys(productName);
+        input.sendKeys(Keys.ENTER);
+
+        // Open first product result
+        By firstResult = By.cssSelector(".product-title a, .product-description a");
+        clickRobust(firstResult);
+
+        // Ensure we are on a product page
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("body#product, #product")));
+    }
+
     private void waitUntilCartHasAtLeastOneItem() {
         By modal = By.cssSelector("#blockcart-modal");
         By modalProceedBtn = By.cssSelector("#blockcart-modal a.btn.btn-primary");
