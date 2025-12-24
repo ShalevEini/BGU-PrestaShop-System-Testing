@@ -1,4 +1,5 @@
 package prestashopCucumber;
+
 import org.openqa.selenium.chrome.ChromeOptions;
 import java.util.HashMap;
 import java.util.Map;
@@ -7,27 +8,21 @@ import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.*;
 import java.util.List;
-import java.util.Arrays;
 import org.junit.jupiter.api.Assertions;
 import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.*;
-import java.util.Arrays;
 import java.time.Duration;
-import java.util.Map;
 import java.util.UUID;
-
-
 
 public class StepDefinitions {
     private String runEmail;
     private static final String BASE_URL = System.getProperty("sut.baseUrl", "http://localhost:8080");
 
     // Exact locators you provided (cart -> order)
-    private static final By PROCEED_TO_CHECKOUT_BY_HREF =
-            By.cssSelector("a.btn.btn-primary[href='http://localhost:8080/order']");
-    private static final By PROCEED_TO_CHECKOUT_BY_XPATH =
-            By.xpath("//*[@id='main']/div/div[2]/div[1]/div[2]/div/a");
+    private static final By PROCEED_TO_CHECKOUT_BY_HREF = By
+            .cssSelector("a.btn.btn-primary[href='http://localhost:8080/order']");
+    private static final By PROCEED_TO_CHECKOUT_BY_XPATH = By.xpath("//*[@id='main']/div/div[2]/div[1]/div[2]/div/a");
 
     private WebDriver driver;
     private WebDriverWait wait;
@@ -53,10 +48,10 @@ public class StepDefinitions {
         wait = new WebDriverWait(driver, Duration.ofSeconds(12));
     }
 
-
     @After
     public void tearDown() {
-        if (driver != null) driver.quit();
+        if (driver != null)
+            driver.quit();
     }
 
     // ---------- Given ----------
@@ -68,7 +63,8 @@ public class StepDefinitions {
 
     @Given("I continue as a guest")
     public void iContinueAsAGuest() {
-        // אין פעולה כאן. אנחנו פשוט נשארים לא מחוברים וממשיכים למסך ה-checkout בתור Guest.
+        // אין פעולה כאן. אנחנו פשוט נשארים לא מחוברים וממשיכים למסך ה-checkout בתור
+        // Guest.
     }
 
     // ---------- When ----------
@@ -106,8 +102,65 @@ public class StepDefinitions {
                 "Cart is still empty after clicking Add to cart. The click did not add an item in this Selenium session.");
     }
 
+    @When("I select the product {string}")
+    public void iSelectTheProduct(String productName) {
+        driver.get(BASE_URL);
 
+        By searchInput = By.cssSelector("#search_widget input[name='s'], input[name='s']");
+        WebElement input = wait.until(ExpectedConditions.presenceOfElementLocated(searchInput));
+        input.clear();
+        input.sendKeys(productName);
+        input.sendKeys(Keys.ENTER);
 
+        // Open first product result
+        By firstResult = By.cssSelector(".product-title a, .product-description a");
+        clickRobust(firstResult);
+
+        // Ensure we are on a product page
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("body#product, #product")));
+    }
+
+    @And("I select the dimension {string}")
+    public void iSelectTheDimension(String dimension) {
+        if (dimension == null || dimension.isEmpty())
+            return;
+
+        By selectLocator = By.cssSelector(".product-variants select");
+        if (!driver.findElements(selectLocator).isEmpty()) {
+            WebElement selectElem = driver.findElement(selectLocator);
+            Select select = new Select(selectElem);
+            try {
+                select.selectByVisibleText(dimension);
+            } catch (Exception e) {
+                for (WebElement option : select.getOptions()) {
+                    if (option.getText().contains(dimension)) {
+                        option.click();
+                        break;
+                    }
+                }
+            }
+        }
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+        }
+    }
+
+    @And("I set the quantity to {string}")
+    public void iSetTheQuantityTo(String quantity) {
+        By qtyInput = By.cssSelector("#quantity_wanted");
+        WebElement input = wait.until(ExpectedConditions.elementToBeClickable(qtyInput));
+        input.sendKeys(Keys.CONTROL + "a");
+        input.sendKeys(Keys.DELETE);
+        input.sendKeys(quantity);
+        input.sendKeys(Keys.TAB);
+
+        By addToCart = By.cssSelector("button[data-button-action='add-to-cart'], button.add-to-cart");
+        wait.until(ExpectedConditions.elementToBeClickable(addToCart));
+        clickRobust(addToCart);
+
+        waitUntilCartHasAtLeastOneItem();
+    }
 
     @When("I proceed to checkout")
     public void iProceedToCheckout() {
@@ -118,8 +171,7 @@ public class StepDefinitions {
         wait.until(ExpectedConditions.or(
                 ExpectedConditions.presenceOfElementLocated(By.cssSelector("body#cart")),
                 ExpectedConditions.presenceOfElementLocated(By.cssSelector("body.page-cart")),
-                ExpectedConditions.urlContains("/cart")
-        ));
+                ExpectedConditions.urlContains("/cart")));
 
         // If cart is empty - fail fast with a clear message
         boolean isEmpty = driver.getPageSource().toLowerCase().contains("there are no more items in your cart");
@@ -134,11 +186,8 @@ public class StepDefinitions {
         wait.until(ExpectedConditions.or(
                 ExpectedConditions.presenceOfElementLocated(By.cssSelector("#checkout-personal-information-step")),
                 ExpectedConditions.presenceOfElementLocated(By.cssSelector("form#customer-form")),
-                ExpectedConditions.presenceOfElementLocated(By.cssSelector("body#checkout"))
-        ));
+                ExpectedConditions.presenceOfElementLocated(By.cssSelector("body#checkout"))));
     }
-
-
 
     @When("I fill guest personal information:")
     public void iFillGuestPersonalInformation(DataTable dataTable) {
@@ -147,7 +196,8 @@ public class StepDefinitions {
         // Make sure we are on the correct step/form
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("form#customer-form")));
 
-        // --- Social title (Prestashop radios are often clickable via LABEL, not INPUT) ---
+        // --- Social title (Prestashop radios are often clickable via LABEL, not INPUT)
+        // ---
         String socialTitle = must(m, "socialTitle"); // "Mr." / "Mrs."
         if (socialTitle.equalsIgnoreCase("Mr.") || socialTitle.equalsIgnoreCase("Mr")) {
             click(By.cssSelector("label[for='field-id_gender-1']"));
@@ -186,7 +236,6 @@ public class StepDefinitions {
         wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("#checkout-addresses-step")));
     }
 
-
     @When("I fill guest address:")
     public void iFillGuestAddress(DataTable dataTable) {
         Map<String, String> m = dataTable.asMap(String.class, String.class);
@@ -196,9 +245,18 @@ public class StepDefinitions {
         type(By.cssSelector("#field-city"), must(m, "city"));
 
         Select country = new Select(wait.until(
-                ExpectedConditions.presenceOfElementLocated(By.cssSelector("#field-id_country"))
-        ));
+                ExpectedConditions.presenceOfElementLocated(By.cssSelector("#field-id_country"))));
         country.selectByVisibleText(must(m, "country"));
+
+        // Handle State if present (required for US)
+        if (m.containsKey("state") && m.get("state") != null && !m.get("state").isEmpty()) {
+            By stateLocator = By.cssSelector("#field-id_state");
+            // Wait for state dropdown to be interactive (it might reload after country
+            // selection)
+            wait.until(ExpectedConditions.elementToBeClickable(stateLocator));
+            Select state = new Select(driver.findElement(stateLocator));
+            state.selectByVisibleText(m.get("state"));
+        }
 
         // Continue (Addresses step)
         if (exists(By.cssSelector("button[name='confirm-addresses']"))) {
@@ -226,11 +284,13 @@ public class StepDefinitions {
 
         for (WebElement radio : driver.findElements(deliveryRadios)) {
             String id = radio.getAttribute("id");
-            if (id == null || id.isBlank()) continue;
+            if (id == null || id.isBlank())
+                continue;
 
             // Label tied to the radio
             By labelBy = By.cssSelector("#checkout-delivery-step label[for='" + id + "']");
-            if (driver.findElements(labelBy).isEmpty()) continue;
+            if (driver.findElements(labelBy).isEmpty())
+                continue;
 
             WebElement label = driver.findElement(labelBy);
             String text = label.getText().replace("\n", " ").trim();
@@ -258,7 +318,8 @@ public class StepDefinitions {
             safeClick(wait.until(ExpectedConditions.elementToBeClickable(confirmBtn)));
         } else {
             // fallback button selector
-            By continueBtn = By.cssSelector("#checkout-delivery-step button.continue, #checkout-delivery-step button.btn-primary");
+            By continueBtn = By
+                    .cssSelector("#checkout-delivery-step button.continue, #checkout-delivery-step button.btn-primary");
             safeClick(wait.until(ExpectedConditions.elementToBeClickable(continueBtn)));
         }
 
@@ -296,9 +357,6 @@ public class StepDefinitions {
         }
     }
 
-
-
-
     @And("I choose payment {string}")
     public void iChoosePayment(String payment) {
         // Wait for the payment step container (tag can be section/div, so use CSS)
@@ -316,7 +374,8 @@ public class StepDefinitions {
 
         // Try to find by label text (robust)
         List<WebElement> labels = driver.findElements(
-                By.cssSelector("#checkout-payment-step .payment-options label, #checkout-payment-step label[for^='payment-option-']"));
+                By.cssSelector(
+                        "#checkout-payment-step .payment-options label, #checkout-payment-step label[for^='payment-option-']"));
 
         WebElement chosen = null;
         for (WebElement l : labels) {
@@ -351,6 +410,25 @@ public class StepDefinitions {
         }
     }
 
+    @And("I apply the promo code {string} if provided")
+    public void iApplyThePromoCodeIfProvided(String promoCode) {
+        if (promoCode == null || promoCode.trim().isEmpty()) {
+            return;
+        }
+
+        // 1. Click "Have a promo code?" link
+        By promoLink = By.cssSelector(".promo-code-button .collapse-button");
+        clickRobust(promoLink);
+
+        // 2. Type code
+        By promoInput = By.cssSelector("input[name='discount_name']");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(promoInput));
+        type(promoInput, promoCode);
+
+        // 3. Click "Add"
+        By addButton = By.cssSelector(".promo-code form button[type='submit']");
+        clickRobust(addButton);
+    }
 
     // ---------- Then ----------
     @Then("the final total should be {string}")
@@ -361,8 +439,7 @@ public class StepDefinitions {
         By total = By.cssSelector(
                 ".cart-summary-line.cart-total .value," +
                         "#js-checkout-summary .cart-total .value," +
-                        ".cart-detailed-totals .cart-total .value"
-        );
+                        ".cart-detailed-totals .cart-total .value");
 
         String totalText = wait.until(ExpectedConditions.presenceOfElementLocated(total)).getText();
         double actual = parsePrice(totalText);
@@ -373,16 +450,14 @@ public class StepDefinitions {
     @Then("the discount condition {string} should appear in the summary")
     public void theDiscountConditionShouldAppearInTheSummary(String discountCondition) {
         if ("None".equalsIgnoreCase(discountCondition)) {
-            boolean hasDiscountLine =
-                    exists(By.cssSelector("#cart-subtotal-discount")) ||
-                            exists(By.cssSelector(".cart-summary-line.cart-discount")) ||
-                            driver.getPageSource().toLowerCase().contains("discount");
+            boolean hasDiscountLine = exists(By.cssSelector("#cart-subtotal-discount")) ||
+                    exists(By.cssSelector(".cart-summary-line.cart-discount")) ||
+                    driver.getPageSource().toLowerCase().contains("discount");
 
             // “discount” יכול להופיע גם בטקסט כללי; לכן העדיפות היא על אלמנטים.
             Assertions.assertFalse(
                     exists(By.cssSelector("#cart-subtotal-discount, .cart-summary-line.cart-discount")),
-                    "Expected NO discount line, but discount element exists."
-            );
+                    "Expected NO discount line, but discount element exists.");
             return;
         }
 
@@ -397,10 +472,10 @@ public class StepDefinitions {
         // Wait until the Prestashop add-to-cart modal is visible
         wait.until(ExpectedConditions.visibilityOfElementLocated(modal));
 
-        // Wait until the "Proceed to checkout" button inside the modal is visible/clickable
+        // Wait until the "Proceed to checkout" button inside the modal is
+        // visible/clickable
         wait.until(ExpectedConditions.elementToBeClickable(modalProceedBtn));
     }
-
 
     private void clickRobust(By locator) {
         WebElement el = wait.until(ExpectedConditions.elementToBeClickable(locator));
@@ -416,12 +491,11 @@ public class StepDefinitions {
         }
     }
 
-
-
     private void click(By locator) {
         WebElement el = wait.until(ExpectedConditions.presenceOfElementLocated(locator));
         try {
-            // try normal click without requiring "clickable" (prestashop overlays can break it)
+            // try normal click without requiring "clickable" (prestashop overlays can break
+            // it)
             el.click();
         } catch (Exception e) {
             // JS fallback
@@ -430,14 +504,11 @@ public class StepDefinitions {
         }
     }
 
-
-
     private void type(By locator, String text) {
         WebElement el = wait.until(ExpectedConditions.presenceOfElementLocated(locator));
         el.clear();
         el.sendKeys(text);
     }
-
 
     private void setCheckbox(By locator, boolean shouldBeChecked) {
         WebElement cb = wait.until(ExpectedConditions.presenceOfElementLocated(locator));
@@ -463,11 +534,15 @@ public class StepDefinitions {
     }
 
     private double parsePrice(String text) {
-        if (text == null) return 0.0;
+        if (text == null)
+            return 0.0;
         String cleaned = text.replaceAll("[^0-9,\\.]", "");
-        if (cleaned.contains(",") && !cleaned.contains(".")) cleaned = cleaned.replace(",", ".");
-        else if (cleaned.contains(",") && cleaned.contains(".")) cleaned = cleaned.replace(",", "");
-        if (cleaned.isBlank()) return 0.0;
+        if (cleaned.contains(",") && !cleaned.contains("."))
+            cleaned = cleaned.replace(",", ".");
+        else if (cleaned.contains(",") && cleaned.contains("."))
+            cleaned = cleaned.replace(",", "");
+        if (cleaned.isBlank())
+            return 0.0;
         return Double.parseDouble(cleaned);
     }
 }

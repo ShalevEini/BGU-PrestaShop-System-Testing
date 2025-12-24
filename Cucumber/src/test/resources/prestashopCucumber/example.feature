@@ -1,28 +1,37 @@
-Feature: Checkout pricing in PrestaShop
+Feature: Checkout Process for Guest Users (Group A)
 
   Background:
     Given the store is open
 
-  Scenario: Guest checkout - France - My carrier - Bank wire - total is correct
+  Scenario Outline: Guest checkout with various locations and discounts
     Given I continue as a guest
-    When I add product "Today is a good day Framed poster" to the cart
+    When I select the product "Today is a good day Framed poster"
+    And I select the dimension "<Dimension>"
+    And I set the quantity to "<Quantity>"
     And I proceed to checkout
     And I fill guest personal information:
       | socialTitle | Mr.             |
       | firstName   | Guest           |
-      | lastName    | Guest           |
+      | lastName    | User            |
       | email       | AUTO            |
       | password    | 122jdksnfis     |
-      | birthdate   | 03/02/2004      |
+      | birthdate   | 01/01/1990      |
       | agreeTerms  | true            |
-      | newsletter  | true            |
+      | newsletter  | false           |
       | privacy     | true            |
     And I fill guest address:
-      | address | Paris  |
-      | zip     | 55555  |
-      | city    | Paris  |
-      | country | France |
-    And I choose shipping "My carrier"
-    And I choose payment "Pay by bank wire"
-    Then the final total should be "€36.00"
-    And the discount condition "None" should appear in the summary
+      | address | 123 Test Street |
+      | city    | Test City       |
+      | zip     | <ZipCode>       |
+      | country | <Country>       |
+      | state   | <State>         |
+    And I apply the promo code "<PromoCode>" if provided
+    And I choose shipping "<ShippingCarrier>"
+    And I choose payment "<PaymentMethod>"
+    Then the final total should be "<ExpectedPrice>"
+
+    Examples:
+      | Test_ID | Country        | State      | ZipCode | ShippingCarrier    | Dimension | Quantity | PaymentMethod    | PromoCode | ExpectedPrice |
+      | 1       | United States  | California | 90210   | My carrier         | 60x90cm   | 3        | Pay by bank wire |           | €154.00       |
+      | 4       | United Kingdom |            | 12345   | Click and collect  | 60x90cm   | 1        | Pay by bank wire | 37XHSGU1  | €44.10        |
+      | 8       | France         |            | 75001   | Click and collect  | 80x120cm  | 1        | Pay by bank wire |           | €79.00        |
