@@ -88,6 +88,28 @@ public class StepDefinitions {
         wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".user-info .account")));
     }
 
+    @Given("I log in as a VIP user")
+    public void iLogInAsAVIPUser() {
+        driver.get(BASE_URL);
+
+        // Check if already logged in
+        if (!driver.findElements(By.cssSelector(".user-info .account")).isEmpty()) {
+            return;
+        }
+
+        // Click "Sign in"
+        By signInLink = By.cssSelector(".user-info a[title='Log in to your customer account'], .user-info a.login");
+        clickRobust(signInLink);
+
+        // Fill login form
+        type(By.cssSelector("#field-email"), "pub1@prestashop.com");
+        type(By.cssSelector("#field-password"), "122jdksnfis");
+        clickRobust(By.cssSelector("#submit-login"));
+
+        // Verify logged in
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".user-info .account")));
+    }
+
     // ---------- When ----------
     @When("I add product {string} to the cart")
     public void iAddProductToTheCart(String productName) {
