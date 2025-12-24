@@ -103,7 +103,7 @@ public class StepDefinitions {
 
         // Fill login form
         type(By.cssSelector("#field-email"), "pub1@prestashop.com");
-        type(By.cssSelector("#field-password"), "122jdksnfis");
+        type(By.cssSelector("#field-password"), "123456789");
         clickRobust(By.cssSelector("#submit-login"));
 
         // Verify logged in

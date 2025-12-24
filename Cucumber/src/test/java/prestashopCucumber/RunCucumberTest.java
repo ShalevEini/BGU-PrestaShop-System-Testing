@@ -10,7 +10,7 @@ import static io.cucumber.junit.platform.engine.Constants.PLUGIN_PROPERTY_NAME;
 
 @Suite
 @IncludeEngines("cucumber")
-@SelectClasspathResource("prestashopCucumber/example.feature")
+@SelectClasspathResource("prestashopCucumber/Checkout.feature")
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "prestashopCucumber")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty")
 public class RunCucumberTest { }
